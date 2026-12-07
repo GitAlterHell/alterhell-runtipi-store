@@ -34,7 +34,9 @@ jobs:
           path: upstream
 
       - name: Copy docker overlay into build context
-        run: cp -r "store/docker/${{ env.IMAGE_PATH }}" "upstream/docker"
+        run: |
+          mkdir -p "upstream/docker"
+          cp -r "store/docker/${{ env.IMAGE_PATH }}" "upstream/docker/"
 
       - name: Extract version from upstream package.json
         id: meta
