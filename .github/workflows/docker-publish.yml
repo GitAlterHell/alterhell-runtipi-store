@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'apps/*/docker-compose.yml'
       - 'docker/**'
       - '.github/workflows/docker-publish.yml'
   workflow_dispatch:
