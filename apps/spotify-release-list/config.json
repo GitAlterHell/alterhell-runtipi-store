@@ -1,0 +1,36 @@
+{
+  "$schema": "../app-info-schema.json",
+  "name": "Spotify Release List",
+  "available": true,
+  "port": 8385,
+  "exposable": true,
+  "dynamic_config": true,
+  "id": "spotify-release-list",
+  "tipi_version": 1,
+  "version": "3.10.0",
+  "categories": ["media", "utilities"],
+  "description": "Display list of Spotify releases from artists you follow. Day-by-day list, filters, export to playlists, PWA with offline support. Requires a free Spotify Developer app Client ID (see app description).",
+  "short_desc": "List of new Spotify releases from artists you follow",
+  "author": "jakubito",
+  "source": "https://github.com/jakubito/spotify-release-list",
+  "website": "https://spotifyreleaselist.netlify.app",
+  "form_fields": [
+    {
+      "type": "text",
+      "label": "Spotify Client ID",
+      "required": true,
+      "env_variable": "SPOTIFY_CLIENT_ID"
+    },
+    {
+      "type": "text",
+      "label": "App URL (base of the Spotify Redirect URI)",
+      "required": true,
+      "placeholder": "http://192.168.1.10:8385",
+      "env_variable": "APP_URL"
+    }
+  ],
+  "supported_architectures": ["amd64"],
+  "created_at": 1765125300000,
+  "updated_at": 1765125300000,
+  "min_tipi_version": "4.5.0"
+}

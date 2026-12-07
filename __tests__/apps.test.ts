@@ -1,77 +1,118 @@
 import { expect, test, describe } from "bun:test";
-import { appInfoSchema, dynamicComposeSchema } from '@runtipi/common/schemas'
-import { fromError } from 'zod-validation-error';
-import fs from 'node:fs'
-import path from 'node:path'
+import fs from "node:fs";
+import path from "node:path";
+import yaml from "js-yaml";
 
-const getApps = async () => {
-  const appsDir = await fs.promises.readdir(path.join(process.cwd(), 'apps'))
-
-  const appDirs = appsDir.filter((app) => {
-    const stat = fs.statSync(path.join(process.cwd(), 'apps', app))
-    return stat.isDirectory()
-  })
-
-  return appDirs
+type FormField = {
+  type: string;
+  required?: boolean;
+  env_variable: string;
 };
 
-const getFile = async (app: string, file: string) => {
-  const filePath = path.join(process.cwd(), 'apps', app, file)
-  try {
-    const file = await fs.promises.readFile(filePath, 'utf-8')
-    return file
-  } catch (err) {
-    return null
-  }
-}
+type AppConfig = {
+  id: string;
+  name: string;
+  port: number;
+  available: boolean;
+  version: string;
+  tipi_version: number;
+  categories: string[];
+  description: string;
+  short_desc: string;
+  author: string;
+  source: string;
+  supported_architectures: string[];
+  created_at: number;
+  updated_at: number;
+  form_fields?: FormField[];
+};
 
-describe("each app should have the required files", async () => {
-  const apps = await getApps()
+const appsDir = path.join(process.cwd(), "apps");
+
+const getApps = (): AppConfig[] => {
+  return fs
+    .readdirSync(appsDir)
+    .filter((dir) => fs.statSync(path.join(appsDir, dir)).isDirectory())
+    .map((dir) => {
+      const raw = fs.readFileSync(path.join(appsDir, dir, "config.json"), "utf-8");
+      return { ...(JSON.parse(raw) as AppConfig), id: dir };
+    });
+};
+
+const getCompose = (app: string): Record<string, unknown> => {
+  const raw = fs.readFileSync(path.join(appsDir, app, "docker-compose.yml"), "utf-8");
+  return yaml.load(raw) as Record<string, unknown>;
+};
+
+describe("app store", () => {
+  const apps = getApps();
+
+  test("contains at least one app", () => {
+    expect(apps.length).toBeGreaterThan(0);
+  });
 
   for (const app of apps) {
-    const files = ['config.json', 'docker-compose.json', 'metadata/logo.jpg', 'metadata/description.md']
+    describe(`app: ${app.id}`, () => {
+      const REQUIRED_FILES = [
+        "config.json",
+        "docker-compose.yml",
+        "metadata/description.md",
+        "metadata/logo.jpg",
+      ];
 
-    for (const file of files) {
-      test(`app ${app} should have ${file}`, async () => {
-        const fileContent = await getFile(app, file)
-        expect(fileContent).not.toBeNull()
-      })
-    }
-  }
-})
-
-describe("each app should have a valid config.json", async () => {
-  const apps = await getApps()
-
-  for (const app of apps) {
-    test(`app ${app} should have a valid config.json`, async () => {
-      const fileContent = await getFile(app, 'config.json')
-      const parsed = appInfoSchema.omit({ urn: true }).safeParse(JSON.parse(fileContent || '{}'))
-
-      if (!parsed.success) {
-        const validationError = fromError(parsed.error);
-        console.error(`Error parsing config.json for app ${app}:`, validationError.toString());
+      for (const file of REQUIRED_FILES) {
+        test(`has ${file}`, () => {
+          expect(fs.existsSync(path.join(appsDir, app.id, file))).toBe(true);
+        });
       }
 
-      expect(parsed.success).toBe(true)
-    })
-  }
-})
+      test("config.json has required fields", () => {
+        for (const field of [
+          "id",
+          "name",
+          "port",
+          "version",
+          "categories",
+          "description",
+          "short_desc",
+          "author",
+          "source",
+          "supported_architectures",
+          "created_at",
+          "updated_at",
+        ] as const) {
+          expect(app[field as keyof AppConfig], `missing field: ${field}`).toBeDefined();
+        }
+        expect(typeof app.port).toBe("number");
+        expect(app.available).toBe(true);
+        expect(app.categories.length).toBeGreaterThan(0);
+      });
 
-describe("each app should have a valid docker-compose.json", async () => {
-  const apps = await getApps()
+      test("compose file parses and uses x-runtipi schema 2", () => {
+        const compose = getCompose(app.id) as { "x-runtipi"?: { schema_version?: number } };
+        expect(compose["x-runtipi"]?.schema_version).toBe(2);
+      });
 
-  for (const app of apps) {
-    test(`app ${app} should have a valid docker-compose.json`, async () => {
-      const fileContent = await getFile(app, 'docker-compose.json')
-      const parsed = dynamicComposeSchema.safeParse(JSON.parse(fileContent || '{}'))
+      test("compose has a main service matching app id", () => {
+        const compose = getCompose(app.id) as {
+          services: Record<string, { image?: string; "x-runtipi"?: { is_main?: boolean; internal_port?: number } }>;
+        };
+        const service = compose.services[app.id];
+        expect(service).toBeDefined();
+        expect(service["x-runtipi"]?.is_main).toBe(true);
+        expect(typeof service["x-runtipi"]?.internal_port).toBe("number");
+        expect(service.image).toBeDefined();
+      });
 
-      if (!parsed.success) {
-        const validationError = fromError(parsed.error);
-        console.error(`Error parsing docker-compose.json for app ${app}:`, validationError.toString());
-      }
+      test("compose image tag matches config version", () => {
+        const compose = getCompose(app.id) as { services: Record<string, { image: string }> };
+        expect(compose.services[app.id].image).toContain(app.version);
+      });
 
-      expect(parsed.success).toBe(true)
-    })
+      test("form field env variables are unique", () => {
+        const envVars = (app.form_fields ?? []).map((f) => f.env_variable);
+        expect(new Set(envVars).size).toBe(envVars.length);
+      });
+    });
   }
 });

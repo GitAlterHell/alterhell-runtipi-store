@@ -1,31 +1,31 @@
-# Example App Store Template
+# AlterHell Runtipi Store
 
-This repository serves as a template for creating your own custom app store for the Runtipi platform. Use this as a starting point to create and share your own collection of applications.
+Custom [Runtipi](https://runtipi.io) app store.
 
-## Repository Structure
+## Apps
 
-- **apps/**: Contains individual app directories
+| App | Description | Version |
+| --- | --- | --- |
+| [Spotify Release List](apps/spotify-release-list) | List of new Spotify releases from artists you follow | 3.10.0 |
 
-  - Each app has its own folder (e.g., `whoami/`) with the following structure:
-    - `config.json`: App configuration file
-    - `docker-compose.json`: Docker setup for the app
-    - `metadata/`: Contains app visuals and descriptions
-      - `description.md`: Markdown description of the app
-      - `logo.jpg`: App logo image
+## Usage
 
-- **tests/**: Contains test files for the app store
+In your Runtipi dashboard go to **Settings → App stores → Add app store**:
 
-  - `apps.test.ts`: Test suite for validating apps
+- Name: `alterhell`
+- URL: `https://github.com/GitAlterHell/alterhell-runtipi-store`
 
-## Getting Started
+## Repository layout
 
-This repository is intended to serve as a template for creating your own app store. Follow these steps to get started:
+- `apps/<app-id>/` — app definitions for Runtipi (`config.json`, `docker-compose.yml`, `metadata/`)
+- `docker/<app-id>/` — Docker build overlays for apps that need a custom image
+  (Dockerfile + nginx config + entrypoint). Images are built from unmodified upstream
+  sources and published to `ghcr.io/gitalterhell/alterhell-runtipi-store/*` by
+  [GitHub Actions](.github/workflows/docker-publish.yml) on every push to `main`.
 
-1. Click the "Use this template" button to create a new repository based on this template
-2. Customize the apps or add your own app folders in the `apps/` directory
-3. Test your app store by using it with Runtipi
+## Development
 
-## Documentation
-
-For detailed instructions on creating your own app store, please refer to the official guide:
-[Create Your Own App Store Guide](https://runtipi.io/docs/guides/create-your-own-app-store)
+- `bun install && bun test` — validates every app definition.
+- Adding a new app: create `apps/<app-id>/` following the
+  [official guide](https://runtipi.io/docs/guides/create-your-own-app-store); if the app
+  needs a custom image, add a `docker/<app-id>/` overlay and extend the workflow.

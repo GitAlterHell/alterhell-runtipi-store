@@ -1,0 +1,17 @@
+x-runtipi:
+  schema_version: 2
+services:
+  spotify-release-list:
+    image: ghcr.io/gitalterhell/alterhell-runtipi-store/spotify-release-list:3.10.0
+    restart: unless-stopped
+    environment:
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
+      - APP_URL=${APP_URL}
+    healthcheck:
+      test: wget -qO- http://127.0.0.1/ >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    x-runtipi:
+      is_main: true
+      internal_port: 80
