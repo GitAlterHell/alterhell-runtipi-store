@@ -22,8 +22,8 @@ A sleek, lightweight web interface to **automatically clean up Docker resources*
 
 ## Setup in Runtipi
 
-1. Open the app settings in Runtipi.
-2. Set **Timezone** to your IANA timezone (e.g. `Asia/Novosibirsk` or `Europe/Moscow`).
+1. Add this store in Runtipi (**Settings → App stores**) and click **Install** on PruneMate — all fields are optional, so the defaults work out of the box (port `7676`, timezone `UTC`).
+2. Set **Timezone** to your IANA timezone (e.g. `Asia/Novosibirsk` or `Europe/Moscow`) if you plan to use scheduled runs.
 3. *(Recommended)* Set a **Login password hash** so anyone on the LAN cannot wipe Docker resources (see below).
 4. Save and start the app, then open `http://<runtipi-ip>:7676` (or `https://prunemate-alterhell.tipi.local` when local HTTPS exposure is enabled).
 

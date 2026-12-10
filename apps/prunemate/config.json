@@ -17,11 +17,10 @@
   "form_fields": [
     {
       "type": "text",
-      "label": "Timezone",
-      "required": true,
-      "default": "UTC",
-      "placeholder": "Asia/Novosibirsk",
-      "hint": "IANA timezone for scheduled runs, e.g. Asia/Novosibirsk, Europe/Moscow or UTC",
+      "label": "Timezone (optional, defaults to UTC)",
+      "required": false,
+      "placeholder": "UTC",
+      "hint": "IANA timezone for scheduled runs, e.g. Asia/Novosibirsk, Europe/Moscow or UTC. Leave empty for UTC.",
       "env_variable": "PRUNEMATE_TZ"
     },
     {
