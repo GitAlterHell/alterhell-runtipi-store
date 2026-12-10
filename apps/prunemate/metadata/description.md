@@ -18,6 +18,8 @@ A sleek, lightweight web interface to **automatically clean up Docker resources*
 > ```
 > Test with **Preview & run** first and keep backups of important data.
 
+> **Safe first start:** upstream PruneMate enables a daily schedule at `03:00` with image pruning turned on by default. To avoid surprises, this store package creates an initial `config.json` on the very first start with **scheduling disabled** and **all cleanup types off**. Nothing is deleted until you explicitly enable options in the web UI. On later restarts and updates your saved settings are left untouched.
+
 ## Setup in Runtipi
 
 1. Open the app settings in Runtipi.

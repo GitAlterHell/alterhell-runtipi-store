@@ -5,7 +5,10 @@ services:
     image: anoniemerd/prunemate:2.0.0
     restart: unless-stopped
     depends_on:
-      - socket-proxy
+      init-config:
+        condition: service_completed_successfully
+      socket-proxy:
+        condition: service_started
     networks:
       - docker-api
     volumes:
@@ -53,6 +56,18 @@ services:
       - docker-api
     security_opt:
       - no-new-privileges:true
+
+  init-config:
+    image: bash:5.3.20
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f /config/config.json ]; then
+          printf '%s\n' '{"schedule_enabled":false,"prune_containers":false,"prune_images":false,"prune_networks":false,"prune_volumes":false,"prune_build_cache":false}' > /config/config.json
+        fi
 
 networks:
   docker-api:
