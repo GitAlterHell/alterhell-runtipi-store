@@ -118,6 +118,23 @@ describe("app store", () => {
         }
       });
 
+      test("one-shot dependency services disable restart", () => {
+        const compose = getCompose(app.id) as {
+          services: Record<
+            string,
+            { restart?: string; depends_on?: Record<string, { condition?: string }> | string[] }
+          >;
+        };
+        for (const [name, service] of Object.entries(compose.services)) {
+          const isOneShot = Object.values(compose.services).some(
+            (s) => !Array.isArray(s.depends_on) && s.depends_on?.[name]?.condition === "service_completed_successfully",
+          );
+          if (isOneShot) {
+            expect(service.restart, `${name} must set restart: "no" (Runtipi defaults to unless-stopped)`).toBe("no");
+          }
+        }
+      });
+
       test("form field env variables are unique", () => {
         const envVars = (app.form_fields ?? []).map((f) => f.env_variable);
         expect(new Set(envVars).size).toBe(envVars.length);

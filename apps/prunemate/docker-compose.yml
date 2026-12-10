@@ -59,6 +59,7 @@ services:
 
   init-config:
     image: bash:5.3.20
+    restart: "no"
     volumes:
       - ${APP_DATA_DIR}/data/config:/config
     command:
