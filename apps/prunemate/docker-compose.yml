@@ -5,8 +5,6 @@ services:
     image: anoniemerd/prunemate:2.0.0
     restart: unless-stopped
     depends_on:
-      init-config:
-        condition: service_completed_successfully
       socket-proxy:
         condition: service_started
     networks:
@@ -22,6 +20,14 @@ services:
       - PRUNEMATE_API_KEY=${PRUNEMATE_API_KEY}
       - PRUNEMATE_COOKIE_SECURE=${PRUNEMATE_COOKIE_SECURE:-false}
       - PRUNEMATE_DOCKER_HOST=tcp://socket-proxy:2375
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -f /config/config.json ]; then
+          printf '%s\n' '{"schedule_enabled":false,"prune_containers":false,"prune_images":false,"prune_networks":false,"prune_volumes":false,"prune_build_cache":false}' > /config/config.json
+        fi
+        exec python prunemate.py
     read_only: true
     tmpfs:
       - /tmp
@@ -56,19 +62,6 @@ services:
       - docker-api
     security_opt:
       - no-new-privileges:true
-
-  init-config:
-    image: bash:5.3.20
-    restart: "no"
-    volumes:
-      - ${APP_DATA_DIR}/data/config:/config
-    command:
-      - sh
-      - -c
-      - |
-        if [ ! -f /config/config.json ]; then
-          printf '%s\n' '{"schedule_enabled":false,"prune_containers":false,"prune_images":false,"prune_networks":false,"prune_volumes":false,"prune_build_cache":false}' > /config/config.json
-        fi
 
 networks:
   docker-api:

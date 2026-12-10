@@ -6,7 +6,7 @@
   "exposable": true,
   "dynamic_config": true,
   "id": "prunemate",
-  "tipi_version": 1,
+  "tipi_version": 2,
   "version": "2.0.0",
   "categories": ["utilities", "automation"],
   "description": "Scheduled Docker image & resource cleanup helper with a modern web UI. Automatically prune unused containers, images, networks, volumes and build cache, with preview, run history, statistics and notifications.",
@@ -64,6 +64,6 @@
   ],
   "supported_architectures": ["amd64", "arm64"],
   "created_at": 1796882900000,
-  "updated_at": 1796882900000,
+  "updated_at": 1796885910765,
   "min_tipi_version": "4.5.0"
 }
