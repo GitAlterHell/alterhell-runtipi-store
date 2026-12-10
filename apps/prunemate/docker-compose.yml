@@ -1,0 +1,59 @@
+x-runtipi:
+  schema_version: 2
+services:
+  prunemate:
+    image: anoniemerd/prunemate:2.0.0
+    restart: unless-stopped
+    depends_on:
+      - socket-proxy
+    networks:
+      - docker-api
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/logs:/var/log
+    environment:
+      - PRUNEMATE_TZ=${PRUNEMATE_TZ:-UTC}
+      - PRUNEMATE_TIME_24H=${PRUNEMATE_TIME_24H:-true}
+      - PRUNEMATE_AUTH_USER=${PRUNEMATE_AUTH_USER:-admin}
+      - PRUNEMATE_AUTH_PASSWORD_HASH=${PRUNEMATE_AUTH_PASSWORD_HASH}
+      - PRUNEMATE_API_KEY=${PRUNEMATE_API_KEY}
+      - PRUNEMATE_COOKIE_SECURE=${PRUNEMATE_COOKIE_SECURE:-false}
+      - PRUNEMATE_DOCKER_HOST=tcp://socket-proxy:2375
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    x-runtipi:
+      is_main: true
+      internal_port: 8080
+
+  socket-proxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1
+      - IMAGES=1
+      - NETWORKS=1
+      - VOLUMES=1
+      - BUILD=1
+      - SYSTEM=1
+      - POST=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-api
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  docker-api:
+    internal: true

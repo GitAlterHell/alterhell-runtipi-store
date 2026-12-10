@@ -109,6 +109,15 @@ describe("app store", () => {
         expect(compose.services[app.id].image).toContain(app.version);
       });
 
+      test("all compose services use pinned image tags", () => {
+        const compose = getCompose(app.id) as { services: Record<string, { image: string }> };
+        for (const [name, service] of Object.entries(compose.services)) {
+          const tag = service.image.split("/").pop()?.split(":")[1];
+          expect(tag, `${name} must have an explicit tag`).toBeDefined();
+          expect(tag, `${name} must not use :latest`).not.toBe("latest");
+        }
+      });
+
       test("form field env variables are unique", () => {
         const envVars = (app.form_fields ?? []).map((f) => f.env_variable);
         expect(new Set(envVars).size).toBe(envVars.length);

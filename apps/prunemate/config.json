@@ -1,0 +1,70 @@
+{
+  "$schema": "../app-info-schema.json",
+  "name": "PruneMate",
+  "available": true,
+  "port": 7676,
+  "exposable": true,
+  "dynamic_config": true,
+  "id": "prunemate",
+  "tipi_version": 1,
+  "version": "2.0.0",
+  "categories": ["utilities", "automation"],
+  "description": "Scheduled Docker image & resource cleanup helper with a modern web UI. Automatically prune unused containers, images, networks, volumes and build cache, with preview, run history, statistics and notifications.",
+  "short_desc": "Scheduled Docker image & resource cleanup helper",
+  "author": "anoniemerd",
+  "source": "https://github.com/anoniemerd/PruneMate",
+  "website": "https://prunemate.org",
+  "form_fields": [
+    {
+      "type": "text",
+      "label": "Timezone",
+      "required": true,
+      "default": "UTC",
+      "placeholder": "Asia/Novosibirsk",
+      "hint": "IANA timezone for scheduled runs, e.g. Asia/Novosibirsk, Europe/Moscow or UTC",
+      "env_variable": "PRUNEMATE_TZ"
+    },
+    {
+      "type": "boolean",
+      "label": "24-hour time format",
+      "required": false,
+      "default": true,
+      "hint": "Turn off to display time in 12-hour (AM/PM) format",
+      "env_variable": "PRUNEMATE_TIME_24H"
+    },
+    {
+      "type": "text",
+      "label": "Login username (optional)",
+      "required": false,
+      "default": "admin",
+      "hint": "Used only when a login password hash is set",
+      "env_variable": "PRUNEMATE_AUTH_USER"
+    },
+    {
+      "type": "password",
+      "label": "Login password hash (optional)",
+      "required": false,
+      "hint": "Base64 scrypt hash. Generate on the Runtipi host: sudo docker run --rm anoniemerd/prunemate:2.0.0 python prunemate.py --gen-hash 'your_password'",
+      "env_variable": "PRUNEMATE_AUTH_PASSWORD_HASH"
+    },
+    {
+      "type": "password",
+      "label": "API key for /api/stats (optional)",
+      "required": false,
+      "hint": "Protects the stats endpoints (used by Homepage widgets) with an X-API-Key header",
+      "env_variable": "PRUNEMATE_API_KEY"
+    },
+    {
+      "type": "boolean",
+      "label": "Secure cookies (HTTPS only)",
+      "required": false,
+      "default": false,
+      "hint": "Enable ONLY if you access PruneMate exclusively over HTTPS (e.g. *.tipi.local), not via http://IP:7676",
+      "env_variable": "PRUNEMATE_COOKIE_SECURE"
+    }
+  ],
+  "supported_architectures": ["amd64", "arm64"],
+  "created_at": 1796882900000,
+  "updated_at": 1796882900000,
+  "min_tipi_version": "4.5.0"
+}

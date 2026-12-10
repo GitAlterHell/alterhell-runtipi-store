@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/*/docker-compose.yml'
-      - 'docker/**'
+      - 'apps/spotify-release-list/docker-compose.yml'
+      - 'docker/spotify-release-list/**'
       - '.github/workflows/docker-publish.yml'
   workflow_dispatch:
 
